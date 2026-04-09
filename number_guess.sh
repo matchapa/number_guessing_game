@@ -2,7 +2,7 @@
 PSQL="psql --username=freecodecamp --dbname=guessing_game -t --no-align -c"
 
 RANDOM_NUMBER=$((RANDOM % 1000 + 1 ))
-echo -e "\nThe number is: $RANDOM_NUMBER"
+# echo -e "\nThe number is: $RANDOM_NUMBER"
 
 # Ask for username
 echo -e "Enter your username:"
@@ -39,7 +39,7 @@ do
       
       # Update user data
       (( GAMES_PLAYED++ ))
-      if [[ $BEST_GAME == 0 || $BEST_GAME > $GUESSES ]]
+      if [[ $BEST_GAME -eq 0 || $BEST_GAME -gt $GUESSES ]]
       then
         BEST_GAME=$GUESSES
       fi
