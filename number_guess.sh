@@ -13,6 +13,9 @@ USER_DATA=$($PSQL "SELECT games_played, best_game FROM users WHERE name = '$USER
 if [[ -z $USER_DATA ]]
 then
   echo -e "\nWelcome, $USERNAME! It looks like this is your first time here."
+  NEW_USER=$($PSQL "INSERT INTO users(name, games_played, best_game) VALUES ('$USERNAME', 0, 0)")
+  GAMES_PLAYED=0
+  BEST_GAME=0
 else
   echo $USER_DATA | while read GAMES_PLAYED BAR BEST_GAME
   do
@@ -21,20 +24,25 @@ else
 fi
 
 echo -e "\nGuess the secret number between 1 and 1000:"
-GUESS_NUMBER=$(( 0 ))
-echo $GUESS_NUMBER
+GUESSES=0
 while
 do
   read GUESS
-  GUESS_NUMBER=$(( 0 ))
 
   if [[ ! $GUESS =~ ^[0-9]+$ ]] # if not a number
   then
     echo -e "\nThat is not an integer, guess again:"
   else
+    (( GUESSES++ ))
     if [[ $GUESS -eq $RANDOM_NUMBER ]] # are equal
     then
-      echo -e "You guessed it in <number_of_guesses> tries. The secret number was $RANDOM_NUMBER. Nice job!!"
+      echo -e "You guessed it in $GUESSES tries. The secret number was $RANDOM_NUMBER. Nice job!!"
+      (( GAMES_PLAYED++ ))
+      if [[ $BEST_GAME -eq 0 || $BEST_GAME -gt $GUESSES]]
+      then
+        BEST_GAME=$GUESSES
+      fi
+      NEW_ENTRY=$($PSQL "UPDATE users SET games_played = $GAMES_PLAYED, best_game = $BEST_GAME ")
     else
       if [[ $GUESS -gt $RANDOM_NUMBER ]]
       then
